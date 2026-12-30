@@ -1,5 +1,4 @@
 
-
 package com.maintenance.resident.config;
 
 import com.maintenance.resident.repository.UserRepository;
@@ -35,8 +34,12 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Allow local and deployed frontend
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of(
+                        "http://localhost:5173",
+                        "https://resident-maintenance-frontend.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
