@@ -78,6 +78,7 @@ public class SecurityConfig {
 
                         // Public endpoints
                         .requestMatchers(
+                                "/hello",
                                 "/users/register",
                                 "/users/login"
                         ).permitAll()
