@@ -1,15 +1,20 @@
 
+
 package com.maintenance.resident.config;
 
+import com.maintenance.resident.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.http.HttpMethod;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.maintenance.resident.repository.UserRepository;
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
@@ -26,10 +31,38 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:5173")
+        );
+
+        configuration.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        );
+
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
         http
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
+
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session ->
@@ -40,48 +73,69 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // CORS preflight
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                         // Public endpoints
                         .requestMatchers(
                                 "/users/register",
                                 "/users/login"
                         ).permitAll()
 
-                        // Swagger public access
+                        // Swagger
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        // Resident can create complaints
+                        // Admin can view all users
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/users"
+                        ).hasRole("ADMIN")
+
+                        // Admin can view technicians
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/users/technicians"
+                        ).hasRole("ADMIN")
+
+                        // Create complaint
                         .requestMatchers(HttpMethod.POST, "/complaints")
                         .hasAnyRole("RESIDENT", "ADMIN")
 
-                        // Resident can upload complaint images
+                        // Upload complaint image
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/complaints/*/image"
                         ).hasRole("RESIDENT")
 
-                        // Resident can view own complaints
+                        // Resident complaint list
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/complaints/my-complaints"
                         ).hasRole("RESIDENT")
 
-                        // Technician can view assigned complaints
+                        // Resident individual complaint details
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/complaints/my-complaints/**"
+                        ).hasRole("RESIDENT")
+
+                        // Technician assigned complaints
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/complaints/assigned-to-me"
                         ).hasRole("TECHNICIAN")
 
-                        // Only Admin can view all complaints
+                        // Admin can view all complaints
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/complaints/**"
                         ).hasRole("ADMIN")
 
-                        // Only Admin can update complaint details
+                        // Admin can update complaint details
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/complaints/**"
@@ -93,7 +147,7 @@ public class SecurityConfig {
                                 "/complaints/**"
                         ).hasAnyRole("ADMIN", "TECHNICIAN")
 
-                        // Only Admin can delete complaints
+                        // Admin can delete complaints
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/complaints/**"
@@ -103,7 +157,10 @@ public class SecurityConfig {
                 )
 
                 .addFilterBefore(
-                        new JwtAuthenticationFilter(jwtService, userRepository),
+                        new JwtAuthenticationFilter(
+                                jwtService,
+                                userRepository
+                        ),
                         UsernamePasswordAuthenticationFilter.class
                 );
 

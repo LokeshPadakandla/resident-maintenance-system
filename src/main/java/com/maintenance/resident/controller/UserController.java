@@ -7,6 +7,7 @@ import com.maintenance.resident.dto.UserResponseDTO;
 import jakarta.validation.Valid;
 import com.maintenance.resident.dto.LoginRequestDTO;
 import com.maintenance.resident.dto.LoginResponseDTO;
+import java.util.List;
 
 
 @RestController
@@ -24,10 +25,22 @@ public class UserController {
         return userService.registerUser(user);
     }
     @PostMapping("/login")
-    public LoginResponseDTO loginUser(@RequestBody LoginRequestDTO request) {
+    public LoginResponseDTO loginUser(
+            @Valid @RequestBody LoginRequestDTO request) {
+
         return userService.loginUser(
                 request.getEmail(),
                 request.getPassword()
         );
     }
+    @GetMapping
+    public List<UserResponseDTO> getAllUsers() {
+        return userService.getAllUsers();
+    }
+
+    @GetMapping("/technicians")
+    public java.util.List<UserResponseDTO> getTechnicians() {
+        return userService.getTechnicians();
+    }
+
 }

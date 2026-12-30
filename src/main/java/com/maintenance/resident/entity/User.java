@@ -15,7 +15,7 @@ public class User {
     private Long id;
 
    // Name
-    @NotBlank(message = "Nmae is Required")
+    @NotBlank(message = "Name is Required")
     private String name;
 
     // EMAIL

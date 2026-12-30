@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -188,6 +189,43 @@ class ComplaintServiceTest {
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
 
         verify(complaintRepository, never()).save(any(Complaint.class));
+    }
+    // Test 7: Successfully get all complaints
+    @Test
+    void testGetAllComplaints() {
+
+        Complaint complaint1 = new Complaint();
+        Complaint complaint2 = new Complaint();
+
+        List<Complaint> complaints = List.of(complaint1, complaint2);
+
+        when(complaintRepository.findAll()).thenReturn(complaints);
+
+        List<Complaint> result = complaintService.getAllComplaints();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(complaints, result);
+
+        verify(complaintRepository).findAll();
+    }
+
+
+    // Test 8: Successfully get complaint by ID
+    @Test
+    void testGetComplaintByIdSuccessfully() {
+
+        Complaint complaint = new Complaint();
+
+        when(complaintRepository.findById(1L))
+                .thenReturn(Optional.of(complaint));
+
+        Complaint result = complaintService.getComplaintById(1L);
+
+        assertNotNull(result);
+        assertEquals(complaint, result);
+
+        verify(complaintRepository).findById(1L);
     }
 
 

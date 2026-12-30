@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.maintenance.resident.config.JwtService;
 import com.maintenance.resident.dto.LoginResponseDTO;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -78,6 +79,31 @@ public class UserService {
                 user.getRole().name(),
                 token
         );
+    }
+
+    public java.util.List<UserResponseDTO> getTechnicians() {
+
+        return userRepository.findByRole(UserRole.TECHNICIAN)
+                .stream()
+                .map(user -> new UserResponseDTO(
+                        user.getId(),
+                        user.getName(),
+                        user.getEmail(),
+                        user.getRole().name()
+                ))
+                .toList();
+    }
+    public List<UserResponseDTO> getAllUsers() {
+
+        return userRepository.findAll()
+                .stream()
+                .map(user -> new UserResponseDTO(
+                        user.getId(),
+                        user.getName(),
+                        user.getEmail(),
+                        user.getRole().name()
+                ))
+                .toList();
     }
 
 }

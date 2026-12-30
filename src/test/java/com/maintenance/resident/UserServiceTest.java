@@ -9,6 +9,7 @@ import com.maintenance.resident.entity.UserRole;
 import com.maintenance.resident.repository.UserRepository;
 import com.maintenance.resident.service.UserService;
 
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -166,5 +168,73 @@ class UserServiceTest {
 
         verify(passwordEncoder, never())
                 .matches(anyString(), anyString());
+    }
+    // Test 6: Get user by email
+    @Test
+    void testGetUserByEmail() {
+
+        User user = new User();
+        user.setName("Test Resident");
+        user.setEmail("resident@gmail.com");
+
+        when(userRepository.findByEmail("resident@gmail.com"))
+                .thenReturn(Optional.of(user));
+
+        Optional<User> result =
+                userService.getUserByEmail("resident@gmail.com");
+
+        assertTrue(result.isPresent());
+        assertEquals("resident@gmail.com", result.get().getEmail());
+
+        verify(userRepository).findByEmail("resident@gmail.com");
+    }
+
+
+    // Test 7: Get all technicians
+    @Test
+    void testGetTechnicians() {
+
+        User technician = new User();
+        technician.setName("Test Technician");
+        technician.setEmail("technician@gmail.com");
+        technician.setRole(UserRole.TECHNICIAN);
+
+        when(userRepository.findByRole(UserRole.TECHNICIAN))
+                .thenReturn(List.of(technician));
+
+        List<UserResponseDTO> result = userService.getTechnicians();
+
+        assertEquals(1, result.size());
+        assertEquals("technician@gmail.com", result.get(0).getEmail());
+        assertEquals("TECHNICIAN", result.get(0).getRole());
+
+        verify(userRepository).findByRole(UserRole.TECHNICIAN);
+    }
+
+
+    // Test 8: Get all users
+    @Test
+    void testGetAllUsers() {
+
+        User resident = new User();
+        resident.setName("Test Resident");
+        resident.setEmail("resident@gmail.com");
+        resident.setRole(UserRole.RESIDENT);
+
+        User technician = new User();
+        technician.setName("Test Technician");
+        technician.setEmail("technician@gmail.com");
+        technician.setRole(UserRole.TECHNICIAN);
+
+        when(userRepository.findAll())
+                .thenReturn(List.of(resident, technician));
+
+        List<UserResponseDTO> result = userService.getAllUsers();
+
+        assertEquals(2, result.size());
+        assertEquals("resident@gmail.com", result.get(0).getEmail());
+        assertEquals("technician@gmail.com", result.get(1).getEmail());
+
+        verify(userRepository).findAll();
     }
 }
