@@ -43,4 +43,9 @@ public class UserController {
         return userService.getTechnicians();
     }
 
+
+    @PostMapping("/technicians")
+    public UserResponseDTO createTechnician(@RequestBody User user) {
+        return userService.createTechnician(user);
+    }
 }

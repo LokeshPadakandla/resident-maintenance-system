@@ -104,6 +104,11 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/users/technicians"
                         ).hasRole("ADMIN")
+                        // Admin can create technician accounts
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/users/technicians"
+                        ).hasRole("ADMIN")
 
                         // Create complaint
                         .requestMatchers(HttpMethod.POST, "/complaints")

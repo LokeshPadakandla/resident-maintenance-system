@@ -93,6 +93,40 @@ public class UserService {
                 ))
                 .toList();
     }
+    public UserResponseDTO createTechnician(User user) {
+
+        if (user.getName() == null || user.getName().isBlank()
+                || user.getEmail() == null || user.getEmail().isBlank()
+                || user.getPassword() == null || user.getPassword().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Name, email and password are required"
+            );
+        }
+
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email already registered"
+            );
+        }
+
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        // Admin-created account will always be TECHNICIAN
+        user.setRole(UserRole.TECHNICIAN);
+
+        User savedUser = userRepository.save(user);
+
+        return new UserResponseDTO(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail(),
+                savedUser.getRole().name()
+        );
+    }
+
     public List<UserResponseDTO> getAllUsers() {
 
         return userRepository.findAll()
