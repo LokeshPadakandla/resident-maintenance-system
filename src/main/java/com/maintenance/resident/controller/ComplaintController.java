@@ -107,10 +107,10 @@ public class ComplaintController {
                 principal.getName());
     }
 
-    @PatchMapping("/{id}/assign")
+    @PutMapping("/{id}/assign/{technicianId}")
     public Complaint assignTechnician(
             @PathVariable Long id,
-            @RequestParam Long technicianId) {
+            @PathVariable Long technicianId) {
         return complaintService.assignTechnician(id, technicianId);
     }
 }
